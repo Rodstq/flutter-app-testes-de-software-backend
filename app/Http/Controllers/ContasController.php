@@ -27,25 +27,25 @@ public function getMyContas(Request $request){
     $dono = $request->user()->id;
 
     $contas = DB::table('contas')
-    // AQUI ESTÁ A MÁGICA: Ligue a tabela 'users' onde o 'id' dela for igual ao 'dono' da conta
+
     ->join('users', 'contas.dono', '=', 'users.id')
     ->select(
         'contas.*',
-        'users.name as nome_do_usuario' // Dica: Use um "apelido" (alias) para ficar claro no JSON
+        'users.name as name'
     )
-    ->where('contas.dono', $dono) // É boa prática especificar de qual tabela vem o campo no where
+    ->where('contas.dono', $dono)
     ->get();
 
-return response()->json($contas);
+    return response()->json($contas);
 }
 
-public function addConta(Request $request){    
+public function addConta(Request $request){
+
     $origem = $request->input('origem');
     $dono = $request->input('dono');
     $data = $request->input('data');
     $descricao = $request->input('descricao');
     $valor = $request->input('valor');
-
 
     try{
         $contas = DB::table('contas')
