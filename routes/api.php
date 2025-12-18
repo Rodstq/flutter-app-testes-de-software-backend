@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/all-contas', [ContasController::class, 'getContas'])->middleware('auth:sanctum');
 
-Route::get('/all-my-contas', [ContasController::class, 'getMyContas'])->middleware('auth:sanctum');
+Route::post('/all-my-contas', [ContasController::class, 'getMyContas'])->middleware('auth:sanctum');
 
 Route::post('/add-conta', [ContasController::class, 'addConta'])->middleware('auth:sanctum');
 

@@ -43,6 +43,14 @@ class AuthController extends Controller
                 'access_token' => $token,
                 'token_type' => 'Bearer',
             ]);
+        } catch (ValidationException $e){
+            Log::error('Erro no login: ' . $e->getMessage());
+            
+            return response()->json([
+                'message' => 'As credenciais fornecidas estão incorretas.',
+                // Em produção, não envie $e->getMessage() para o front por segurança
+                'debug_error' => env('APP_DEBUG') ? $e->getMessage() : null
+            ], 500);            
         } catch (\Exception $e){
             Log::error('Erro no login: ' . $e->getMessage());
             
