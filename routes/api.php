@@ -11,6 +11,10 @@ Route::post('/all-my-contas', [ContasController::class, 'getMyContas'])->middlew
 
 Route::post('/add-conta', [ContasController::class, 'addConta'])->middleware('auth:sanctum');
 
+Route::post('/delete-conta', [ContasController::class, 'deleteConta'])->middleware('auth:sanctum');
+
+Route::post('/fetch-saldo', [ContasController::class, 'fetchSaldo'])->middleware('auth:sanctum');
+
 
 // Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);

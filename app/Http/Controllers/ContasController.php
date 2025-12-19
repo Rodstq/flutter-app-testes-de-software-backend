@@ -31,12 +31,26 @@ public function getMyContas(Request $request){
     ->join('users', 'contas.dono', '=', 'users.id')
     ->select(
         'contas.*',
-        'users.name as name'
+        'users.name as name',
     )
     ->where('contas.dono', $dono)
     ->get();
 
     return response()->json($contas);
+}
+
+public function fetchSaldo(Request $request){
+
+    $user_id = $request->user()->id;
+
+    $saldo = DB::table('users')
+    ->select(
+        'users.saldo as saldo',
+    )
+    ->where('users.id', $user_id)
+    ->get();
+
+    return response()->json($saldo);
 }
 
 public function addConta(Request $request){
@@ -57,6 +71,10 @@ public function addConta(Request $request){
             'valor' => $valor,
         ]);
 
+        DB::table('users')
+            ->where('id', $dono)
+            ->decrement('saldo',$valor);
+
         return response()->json([
             'message' => 'Conta adicionada com sucesso!'
         ], 201);
@@ -66,6 +84,34 @@ public function addConta(Request $request){
             'message' => 'Ocorreu um erro ao salvar a conta.',
             // Durante o desenvolvimento, é útil enviar o erro real para depuração.
             // Em produção, você pode querer remover a linha abaixo por segurança.
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
+
+public function deleteConta(Request $request){
+
+    $conta_id = $request->input('conta_id');
+    $conta_valor = $request->input('valor');
+    $user_id = $request->user()->id;
+
+    try{
+       DB::transaction(function () use ($conta_id, $conta_valor, $user_id) {
+        // 1. Deleta a conta
+        DB::table('contas')->where('id', $conta_id)->delete();
+
+        // 2. Adiciona o valor ao saldo atual do usuário
+        DB::table('users')
+            ->where('id', $user_id)
+            ->increment('saldo', $conta_valor);
+    });
+        return response()->json([
+            'message' => 'Conta deletada com sucesso!'
+        ], 201);
+
+    } catch (Exception $e){
+        return response()->json([
+            'message' => 'Ocorreu um erro ao salvar a conta.',
             'error' => $e->getMessage()
         ], 500);
     }

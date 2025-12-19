@@ -48,7 +48,7 @@ class AuthController extends Controller
             
             return response()->json([
                 'message' => 'As credenciais fornecidas estão incorretas.',
-                // Em produção, não envie $e->getMessage() para o front por segurança
+
                 'debug_error' => env('APP_DEBUG') ? $e->getMessage() : null
             ], 500);            
         } catch (\Exception $e){
@@ -56,7 +56,7 @@ class AuthController extends Controller
             
             return response()->json([
                 'message' => 'Ocorreu um erro interno no servidor.',
-                // Em produção, não envie $e->getMessage() para o front por segurança
+
                 'debug_error' => env('APP_DEBUG') ? $e->getMessage() : null
             ], 500);            
         }
